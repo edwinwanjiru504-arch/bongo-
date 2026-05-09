@@ -1,0 +1,581 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FGCK Bongo Youth Welfare</title><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+min-height:100vh;
+color:white;
+padding:20px;
+}
+
+header{
+text-align:center;
+padding:25px;
+margin-bottom:20px;
+}
+
+header h1{
+font-size:2.2rem;
+font-weight:700;
+}
+
+header p{
+opacity:0.9;
+margin-top:8px;
+}
+
+.main{
+max-width:1100px;
+margin:auto;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:20px;
+padding:25px;
+box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+
+.card h2{
+margin-bottom:15px;
+}
+
+input,select{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:15px;
+background:#f8fafc;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:15px;
+border:none;
+border-radius:12px;
+font-size:15px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+.primary{
+background:#22c55e;
+color:white;
+}
+
+.primary:hover{
+background:#16a34a;
+}
+
+.secondary{
+background:#3b82f6;
+color:white;
+}
+
+.secondary:hover{
+background:#2563eb;
+}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-top:20px;
+}
+
+.stat-box{
+background:rgba(255,255,255,0.08);
+padding:18px;
+border-radius:16px;
+text-align:center;
+}
+
+.stat-box h3{
+font-size:1.8rem;
+margin-top:8px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+background:white;
+color:black;
+border-radius:12px;
+overflow:hidden;
+}
+
+th{
+background:#0f172a;
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+border-bottom:1px solid #ddd;
+font-size:14px;
+}
+
+.badge{
+padding:6px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:600;
+}
+
+.mpesa{
+background:#dcfce7;
+color:#166534;
+}
+
+.cash{
+background:#dbeafe;
+color:#1d4ed8;
+}
+
+footer{
+text-align:center;
+margin-top:30px;
+opacity:0.8;
+}
+
+@media(max-width:850px){
+.main{
+grid-template-columns:1fr;
+}
+}
+</style></head><body><header>
+<h1>FGCK Bongo Church</h1>
+<p>Youth Welfare Contributions & Smart Management System</p>
+</header><div class="main"><div class="card">
+<h2>Add Contribution</h2><input type="text" id="memberName" placeholder="Enter member name">
+<input type="number" id="amount" placeholder="Enter amount in KES"><select id="method">
+<option value="M-Pesa">Pay with M-Pesa (Church Treasurer Contact)</option>
+<option value="Cash">Cash</option>
+</select><button class="primary" onclick="saveContribution()">Save Contribution</button>
+
+<div class="stats">
+<div class="stat-box">
+<p>Total Contributions</p>
+<h3 id="totalAmount">KES 0</h3>
+</div><div class="stat-box">
+<p>Total Members</p>
+<h3 id="totalMembers">0</h3>
+</div>
+</div><button class="secondary" onclick="exportExcel()">Export Excel</button> <button class="secondary" onclick="exportPDF()">Export Overall Statement</button> <button class="secondary" onclick="generateReceipt()">Generate Receipt</button> <button class="secondary" onclick="individualStatement()">Individual Statement</button> <button class="secondary" onclick="backupData()">Backup Records</button> <button class="secondary" onclick="restoreData()">Restore Records</button>
+
+</div><div class="card">
+<h2>Contribution Records</h2>
+<input type="text" id="searchBox" placeholder="Search member name..." onkeyup="searchRecords()">
+<select id="statementMember" style="margin-top:10px;"></select><table id="recordsTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Amount</th>
+<th>Method</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div><div class="card" style="margin-top:20px;">
+<h2>Treasurer Access</h2>
+<input type="password" id="treasurerPassword" placeholder="Enter Treasurer Password">
+<button class="primary" onclick="openTreasurer()">Open Treasurer Panel</button><div id="treasurerPanel" style="display:none; margin-top:20px;">
+<h3>Long Term Contributions Memory</h3>
+<p>All saved contributions are stored permanently on this device.</p><div class="stats">
+<div class="stat-box">
+<p>Total Records</p>
+<h3 id="recordCount">0</h3>
+</div><div class="stat-box">
+<p>Overall Collection</p>
+<h3 id="overallTotal">KES 0</h3>
+</div>
+</div><button class="secondary" onclick="clearRecords()">Clear All Records</button>
+
+</div>
+</div><div class="card" style="margin-top:20px;">
+<h2>Analytics Dashboard</h2>
+<div class="stats">
+<div class="stat-box">
+<p>M-Pesa Contributions</p>
+<h3 id="mpesaTotal">KES 0</h3>
+</div>
+<div class="stat-box">
+<p>Cash Contributions</p>
+<h3 id="cashTotal">KES 0</h3>
+</div>
+</div><h2 style="margin-top:20px;">Church Events Fundraising</h2>
+<input type="text" id="eventName" placeholder="Event Name">
+<input type="number" id="eventTarget" placeholder="Target Amount">
+<button class="primary" onclick="saveEvent()">Save Event</button><table id="eventsTable">
+<thead>
+<tr>
+<th>Event</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div><footer>
+<p>Pay using M-Pesa Number: Church Treasurer Contact</p>
+<p>FGCK Bongo Youth Welfare © 2026</p>
+</footer><script>
+let records = JSON.parse(localStorage.getItem('fgckRecords')) || [];
+
+function populateMembers(){
+let select = document.getElementById('statementMember');
+select.innerHTML='';
+
+let unique = [...new Set(records.map(r=>r.name))];
+
+unique.forEach(name=>{
+let option = document.createElement('option');
+option.value = name;
+option.textContent = name;
+select.appendChild(option);
+});
+}
+
+function renderTable(){
+updateAnalytics();
+const tbody = document.querySelector('#recordsTable tbody');
+tbody.innerHTML='';
+
+let total = 0;
+let members = new Set();
+
+records.forEach(record => {
+let row = `
+<tr>
+<td>${record.name}</td>
+<td>KES ${record.amount}</td>
+<td><span class="badge ${record.method==='M-Pesa' ? 'mpesa':'cash'}">${record.method}</span></td>
+<td>${record.date}</td>
+</tr>
+`;
+
+tbody.innerHTML += row;
+
+total += Number(record.amount);
+members.add(record.name);
+});
+
+document.getElementById('totalAmount').innerText = 'KES ' + total;
+document.getElementById('totalMembers').innerText = members.size;
+populateMembers();
+localStorage.setItem('fgckRecords', JSON.stringify(records));
+}
+
+let events = JSON.parse(localStorage.getItem('fgckEvents')) || [];
+
+function saveContribution(){
+let name = document.getElementById('memberName').value;
+let amount = document.getElementById('amount').value;
+let method = document.getElementById('method').value;
+
+if(name==='' || amount===''){
+alert('Please fill all details');
+return;
+}
+
+if(method === 'M-Pesa'){
+alert('Please pay using M-Pesa Number Church Treasurer Contact');
+}
+
+let record = {
+name:name,
+amount:amount,
+method:method,
+date:new Date().toLocaleString()
+};
+
+records.push(record);
+localStorage.setItem('fgckRecords', JSON.stringify(records));
+
+function openTreasurer(){
+let password = document.getElementById('treasurerPassword').value;
+
+if(password === 'fgck'){
+document.getElementById('treasurerPanel').style.display='block';
+updateTreasurerStats();
+}else{
+alert('Incorrect password');
+}
+}
+
+function updateTreasurerStats(){
+let total = 0;
+records.forEach(r => total += Number(r.amount));
+
+document.getElementById('recordCount').innerText = records.length;
+document.getElementById('overallTotal').innerText = 'KES ' + total;
+}
+
+function clearRecords(){
+if(confirm('Are you sure you want to clear all records?')){
+records = [];
+localStorage.removeItem('fgckRecords');
+renderTable();
+renderEvents();
+updateTreasurerStats();
+}
+}
+
+renderTable();
+
+document.getElementById('memberName').value='';
+document.getElementById('amount').value='';
+}
+
+function updateAnalytics(){
+let mpesa = 0;
+let cash = 0;
+
+records.forEach(r=>{
+if(r.method.includes('M-Pesa')){
+mpesa += Number(r.amount);
+}else{
+cash += Number(r.amount);
+}
+});
+
+document.getElementById('mpesaTotal').innerText = 'KES '+mpesa;
+document.getElementById('cashTotal').innerText = 'KES '+cash;
+}
+
+function searchRecords(){
+let input = document.getElementById('searchBox').value.toLowerCase();
+let rows = document.querySelectorAll('#recordsTable tbody tr');
+
+rows.forEach(row=>{
+let text = row.innerText.toLowerCase();
+row.style.display = text.includes(input) ? '' : 'none';
+});
+}
+
+function saveEvent(){
+let name = document.getElementById('eventName').value;
+let target = document.getElementById('eventTarget').value;
+
+if(name==='' || target===''){
+alert('Fill all event details');
+return;
+}
+
+let event = {name,target};
+events.push(event);
+localStorage.setItem('fgckEvents', JSON.stringify(events));
+renderEvents();
+
+alert('Fundraising event saved successfully');
+}
+
+function renderEvents(){
+let tbody = document.querySelector('#eventsTable tbody');
+tbody.innerHTML='';
+
+events.forEach(e=>{
+let row = `
+<tr>
+<td>${e.name}</td>
+<td>KES ${e.target}</td>
+</tr>`;
+
+tbody.innerHTML += row;
+});
+}
+
+function backupData(){
+let data = JSON.stringify(records);
+let blob = new Blob([data], {type:'application/json'});
+let a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'FGCK_Backup.json';
+a.click();
+}
+
+function restoreData(){
+alert('Use saved backup file to restore records manually.');
+}
+
+function exportExcel(){
+let ws = XLSX.utils.json_to_sheet(records);
+let wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, ws, 'Contributions');
+XLSX.writeFile(wb, 'FGCK_Bongo_Contributions.xlsx');
+}
+
+function generateReceipt(){
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+let last = records[records.length-1];
+
+if(!last){
+alert('No contributions available');
+return;
+}
+
+// Header
+ doc.setFillColor(34,197,94);
+ doc.rect(0,0,220,30,'F');
+ doc.setTextColor(255,255,255);
+ doc.setFontSize(22);
+ doc.text('OFFICIAL CONTRIBUTION RECEIPT',10,18);
+
+ doc.setTextColor(0,0,0);
+ doc.setFontSize(14);
+
+ doc.roundedRect(10,40,190,90,5,5);
+
+ doc.text('Member Name: '+last.name,20,60);
+ doc.text('Amount Paid: KES '+last.amount,20,75);
+ doc.text('Payment Method: '+last.method,20,90);
+ doc.text('Date: '+last.date,20,105);
+
+ doc.setDrawColor(100);
+ doc.line(20,150,80,150);
+ doc.line(120,150,180,150);
+
+ doc.text('Treasurer Signature',20,160);
+ doc.text('Patron Signature',125,160);
+
+ doc.setTextColor(80);
+ doc.text('FGCK Bongo Youth Welfare Department',45,190);
+
+ doc.save('FGCK_Receipt.pdf');
+}
+
+function individualStatement(){
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+let member = document.getElementById('statementMember').value;
+let memberRecords = records.filter(r=>r.name===member);
+
+if(memberRecords.length===0){
+alert('No records found');
+return;
+}
+
+ doc.setFillColor(59,130,246);
+ doc.rect(0,0,220,25,'F');
+ doc.setTextColor(255,255,255);
+ doc.setFontSize(18);
+ doc.text(member+' Contribution Statement',10,16);
+
+ let y = 40;
+ let total = 0;
+
+ memberRecords.forEach((r,index)=>{
+ total += Number(r.amount);
+ 
+ doc.setFillColor(index%2===0 ? 230 : 210,240,255);
+ doc.rect(10,y,190,10,'F');
+ 
+ doc.setTextColor(0,0,0);
+ doc.text(r.date.substring(0,16),15,y+7);
+ doc.text(r.method,90,y+7);
+ doc.text('KES '+r.amount,150,y+7);
+ 
+ y += 12;
+ });
+
+ doc.setFontSize(14);
+ doc.text('Total Contributions: KES '+total,15,y+15);
+
+ doc.line(20,y+45,80,y+45);
+ doc.line(120,y+45,180,y+45);
+
+ doc.text('Treasurer Signature',20,y+55);
+ doc.text('Patron Signature',125,y+55);
+
+ doc.save(member+'_Statement.pdf');
+}
+
+function exportPDF(){
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+// Header
+ doc.setFillColor(15,23,42);
+ doc.rect(0,0,220,25,'F');
+ doc.setTextColor(255,255,255);
+ doc.setFontSize(18);
+ doc.text('FGCK Bongo Youth Welfare Contributions',10,16);
+
+ let y = 35;
+
+ // Table Header
+ doc.setFillColor(59,130,246);
+ doc.rect(10,y,190,10,'F');
+ doc.setTextColor(255,255,255);
+ doc.setFontSize(12);
+ 
+ doc.text('Name',15,y+7);
+ doc.text('Amount',75,y+7);
+ doc.text('Method',120,y+7);
+ doc.text('Date',155,y+7);
+
+ y += 12;
+
+ records.forEach((r,index)=>{
+ 
+ if(index % 2 === 0){
+ doc.setFillColor(241,245,249);
+ }else{
+ doc.setFillColor(220,230,240);
+ }
+ 
+ doc.rect(10,y,190,10,'F');
+ 
+ doc.setTextColor(0,0,0);
+ doc.setFontSize(10);
+ 
+ 
+ doc.text(r.name.substring(0,22),15,y+7);
+ doc.text('KES '+r.amount,75,y+7);
+ doc.text(r.method,120,y+7);
+ doc.text(r.date.substring(0,16),155,y+7);
+ 
+ // Divider line
+ doc.line(10,y+10,200,y+10);
+ 
+ y += 10;
+ 
+ if(y > 270){
+ doc.addPage();
+ y = 20;
+ }
+ });
+
+ doc.setFontSize(11);
+ doc.setTextColor(40);
+ doc.text('Generated by FGCK Bongo Youth Welfare System',10,290);
+
+ doc.save('FGCK_Bongo_Contributions.pdf');
+}
+
+renderTable();
+</script></body>
+</html>
